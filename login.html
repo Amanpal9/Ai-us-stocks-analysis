@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SplitWise Login - Sign in to your group budget tracker." />
+  <title>SplitWise — Login</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>S</text></svg>" />
+  <style>
+    /* ===== LOGIN PAGE — MATCHING INDEX DASHBOARD STYLE ===== */
+
+    /* Hide app-layout elements not used here */
+    .app-layout, .sidebar, .top-header, .main-content { display: none !important; }
+
+    .login-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ===== LEFT PANEL — BRANDING ===== */
+    .login-brand {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-brand::before {
+      content: '';
+      position: absolute;
+      top: -150px;
+      left: -150px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.25), transparent 70%);
+      filter: blur(80px);
+      animation: brandOrb1 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .login-brand::after {
+      content: '';
+      position: absolute;
+      bottom: -100px;
+      right: -100px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.18), transparent 70%);
+      filter: blur(80px);
+      animation: brandOrb2 12s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes brandOrb1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(60px, 40px) scale(1.15); }
+    }
+    @keyframes brandOrb2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-40px, -30px) scale(1.1); }
+    }
+
+    .brand-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+
+    .brand-logo-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: white;
+      box-shadow: var(--shadow-purple);
+    }
+
+    .brand-logo h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+    }
+
+    .brand-tagline {
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+    }
+
+    .brand-tagline span {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand-subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 48px;
+      max-width: 400px;
+    }
+
+    /* Feature cards */
+    .brand-features {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-lg);
+      transition: var(--transition-smooth);
+      animation: featureSlide 0.5s ease backwards;
+    }
+
+    .feature-item:nth-child(1) { animation-delay: 0.1s; }
+    .feature-item:nth-child(2) { animation-delay: 0.2s; }
+    .feature-item:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes featureSlide {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .feature-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.12);
+      transform: translateX(4px);
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.2rem;
+    }
+
+    .feature-icon.purple { background: var(--accent-purple-light); }
+    .feature-icon.green { background: var(--accent-green-light); }
+    .feature-icon.pink { background: var(--accent-pink-light); }
+
+    .feature-text h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .feature-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ===== RIGHT PANEL — AUTH FORM ===== */
+    .login-form-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      position: relative;
+    }
+
+    .login-form-panel::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: -200px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.12), transparent 70%);
+      filter: blur(80px);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .auth-header {
+      margin-bottom: 36px;
+    }
+
+    .auth-header h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .auth-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Auth Tabs — matching dashboard nav-item style */
+    .auth-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 32px;
+      position: relative;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 11px 0;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: var(--transition-smooth);
+      position: relative;
+      z-index: 1;
+    }
+
+    .auth-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .auth-tab.active {
+      background: var(--accent-purple-light);
+      color: var(--accent-purple);
+      font-weight: 700;
+    }
+
+    /* Auth Forms */
+    .auth-form {
+      display: none;
+    }
+
+    .auth-form.active {
+      display: block;
+      animation: formReveal 0.4s ease;
+    }
+
+    @keyframes formReveal {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-container .form-group {
+      margin-bottom: 22px;
+    }
+
+    .auth-container .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    .auth-container .form-input {
+      width: 100%;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .auth-container .form-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .auth-container .form-input:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12), 0 0 24px rgba(124, 58, 237, 0.06);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    /* Password wrapper */
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      transition: var(--transition-fast);
+      font-family: inherit;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .password-toggle:hover {
+      color: var(--accent-purple);
+      background: var(--accent-purple-light);
+    }
+
+    /* Submit button — matching dashboard btn style */
+    .btn-login {
+      width: 100%;
+      padding: 15px;
+      background: var(--gradient-btn);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      box-shadow: var(--shadow-purple);
+      letter-spacing: 0.3px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-login::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(124, 58, 237, 0.45);
+    }
+
+    .btn-login:hover::before {
+      transform: translateX(100%);
+    }
+
+    .btn-login:active {
+      transform: translateY(0);
+    }
+
+    .btn-login:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Error / Success messages — matching dashboard toast style */
+    .auth-error {
+      padding: 12px 16px;
+      background: var(--accent-red-light);
+      border: 1px solid rgba(248, 113, 113, 0.2);
+      border-radius: var(--radius-md);
+      color: var(--accent-red);
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+      display: none;
+      animation: formReveal 0.3s ease;
+    }
+
+    .auth-error.show { display: flex; align-items: center; gap: 8px; }
+    .auth-error::before { content: '⚠'; font-size: 1rem; }
+
+    .auth-success {
+      padding: 12px 16px;
+      background: var(--accent-green-light);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+      border-radius: var(--radius-md);
+      color: var(--accent-green);
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+      display: none;
+      animation: formReveal 0.3s ease;
+    }
+
+    .auth-success.show { display: flex; align-items: center; gap: 8px; }
+    .auth-success::before { content: '✓'; font-size: 1rem; font-weight: 700; }
+
+    /* Divider */
+    .auth-divider {
+      text-align: center;
+      margin: 28px 0;
+      position: relative;
+    }
+
+    .auth-divider::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .auth-divider span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: var(--bg-body);
+      padding: 0 16px;
+      position: relative;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+    }
+
+    /* Footer text */
+    .auth-footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .auth-footer a {
+      color: var(--accent-purple);
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition-fast);
+    }
+
+    .auth-footer a:hover {
+      color: #c4b5fd;
+      text-decoration: underline;
+    }
+
+    /* Loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Floating particles decoration */
+    .particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(167, 139, 250, 0.3);
+      border-radius: 50%;
+      animation: particleFloat linear infinite;
+    }
+
+    .particle:nth-child(1) { left: 10%; top: 20%; animation-duration: 8s; animation-delay: 0s; width: 3px; height: 3px; }
+    .particle:nth-child(2) { left: 30%; top: 70%; animation-duration: 12s; animation-delay: -2s; width: 5px; height: 5px; }
+    .particle:nth-child(3) { left: 60%; top: 40%; animation-duration: 10s; animation-delay: -4s; }
+    .particle:nth-child(4) { left: 80%; top: 80%; animation-duration: 9s; animation-delay: -1s; width: 6px; height: 6px; background: rgba(244, 114, 182, 0.2); }
+    .particle:nth-child(5) { left: 50%; top: 10%; animation-duration: 11s; animation-delay: -3s; width: 3px; height: 3px; }
+    .particle:nth-child(6) { left: 20%; top: 90%; animation-duration: 7s; animation-delay: -5s; background: rgba(96, 165, 250, 0.2); }
+
+    @keyframes particleFloat {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Trust badges */
+    .trust-bar {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .trust-icon {
+      font-size: 1rem;
+    }
+
+    .trust-text {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .login-page {
+        grid-template-columns: 1fr;
+      }
+
+      .login-brand {
+        display: none;
+      }
+
+      .login-form-panel {
+        padding: 32px 24px;
+      }
+
+      .auth-container {
+        max-width: 440px;
+      }
+
+      .auth-header {
+        text-align: center;
+      }
+
+      /* Show a mini logo on mobile */
+      .mobile-logo {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 36px;
+      }
+
+      .mobile-logo-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-md);
+        background: var(--gradient-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: white;
+        box-shadow: var(--shadow-purple);
+      }
+
+      .mobile-logo h2 {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--text-primary);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .login-form-panel {
+        padding: 24px 20px;
+      }
+
+      .auth-header h2 {
+        font-size: 1.4rem;
+      }
+
+      .auth-container .form-input {
+        padding: 12px 16px;
+      }
+    }
+
+    .mobile-logo { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Floating particles -->
+  <div class="particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+
+  <div class="login-page">
+
+    <!-- ===== LEFT PANEL — BRANDING ===== -->
+    <div class="login-brand">
+      <div class="brand-content">
+        <div class="brand-logo">
+          <div class="brand-logo-icon">S</div>
+          <h1>SplitWise</h1>
+        </div>
+
+        <div class="brand-tagline">
+          Track expenses.<br />
+          <span>Split smarter.</span>
+        </div>
+        <p class="brand-subtitle">
+          The easiest way to share expenses with friends and family. Keep track of balances, settle debts, and stay organized.
+        </p>
+
+        <div class="brand-features">
+          <div class="feature-item">
+            <div class="feature-icon purple">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent-purple);">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <div class="feature-text">
+              <h3>Group Splitting</h3>
+              <p>Split expenses equally or with custom amounts across your group</p>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent-green);">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <div class="feature-text">
+              <h3>Smart Settlements</h3>
+              <p>Minimized transactions to settle all debts efficiently</p>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon pink">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent-pink);">
+                <path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 4-6"/>
+              </svg>
+            </div>
+            <div class="feature-text">
+              <h3>Analytics & Reports</h3>
+              <p>Monthly trends, category breakdowns, and spending insights</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="trust-bar">
+          <div class="trust-item">
+            <span class="trust-icon">🔒</span>
+            <span class="trust-text">Secure Login</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon">⚡</span>
+            <span class="trust-text">Real-time Sync</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon">📊</span>
+            <span class="trust-text">Free Forever</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RIGHT PANEL — AUTH FORM ===== -->
+    <div class="login-form-panel">
+      <div class="auth-container">
+
+        <!-- Mobile logo (hidden on desktop) -->
+        <div class="mobile-logo">
+          <div class="mobile-logo-icon">S</div>
+          <h2>SplitWise</h2>
+        </div>
+
+        <div class="auth-header">
+          <h2>Welcome back</h2>
+          <p>Sign in to continue managing your expenses</p>
+        </div>
+
+        <!-- Auth Tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabLogin" data-form="loginForm">Sign In</button>
+          <button class="auth-tab" id="tabRegister" data-form="registerForm">Create Account</button>
+        </div>
+
+        <!-- Error / Success -->
+        <div class="auth-error" id="authError"></div>
+        <div class="auth-success" id="authSuccess"></div>
+
+        <!-- Login Form -->
+        <form class="auth-form active" id="loginForm" autocomplete="on">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-input" id="loginEmail" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="password-wrapper">
+              <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password" />
+              <button type="button" class="password-toggle" data-target="loginPassword">SHOW</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-login" id="btnLogin">Sign In</button>
+        </form>
+
+        <!-- Register Form -->
+        <form class="auth-form" id="registerForm" autocomplete="on">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" id="regName" placeholder="John Doe" required maxlength="100" autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-input" id="regEmail" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="password-wrapper">
+              <input type="password" class="form-input" id="regPassword" placeholder="Min 6 characters" required minlength="6" autocomplete="new-password" />
+              <button type="button" class="password-toggle" data-target="regPassword">SHOW</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <div class="password-wrapper">
+              <input type="password" class="form-input" id="regConfirm" placeholder="Re-enter password" required minlength="6" autocomplete="new-password" />
+            </div>
+          </div>
+          <button type="submit" class="btn-login" id="btnRegister">Create Account</button>
+        </form>
+
+        <div class="auth-footer">
+          By continuing, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      const API_BASE = 'api/auth.php';
+
+      // DOM Elements
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const authError = document.getElementById('authError');
+      const authSuccess = document.getElementById('authSuccess');
+      const authHeader = document.querySelector('.auth-header h2');
+      const authSubtitle = document.querySelector('.auth-header p');
+
+      // Check if already logged in
+      checkAuth();
+
+      async function checkAuth() {
+        try {
+          const res = await fetch(`${API_BASE}?action=check`);
+          const data = await res.json();
+          if (data.loggedIn) {
+            window.location.href = 'index.html';
+          }
+        } catch (e) {
+          // Server not available, continue showing login
+        }
+      }
+
+      // Tab switching
+      document.querySelectorAll('.auth-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(tab.dataset.form).classList.add('active');
+          hideMessages();
+
+          // Update header text
+          if (tab.dataset.form === 'loginForm') {
+            authHeader.textContent = 'Welcome back';
+            authSubtitle.textContent = 'Sign in to continue managing your expenses';
+          } else {
+            authHeader.textContent = 'Get started';
+            authSubtitle.textContent = 'Create an account to start tracking expenses';
+          }
+        });
+      });
+
+      // Password toggle
+      document.querySelectorAll('.password-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.dataset.target);
+          if (input.type === 'password') {
+            input.type = 'text';
+            btn.textContent = 'HIDE';
+          } else {
+            input.type = 'password';
+            btn.textContent = 'SHOW';
+          }
+        });
+      });
+
+      // Login
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideMessages();
+
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const btn = document.getElementById('btnLogin');
+
+        if (!email || !password) {
+          showError('Please fill in all fields');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Signing in...';
+
+        try {
+          const res = await fetch('api/index.php?action=login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+          const data = await res.json();
+
+          if (data.success) {
+            showSuccess('Login successful! Redirecting...');
+            // Store user info locally
+            localStorage.setItem('splitwise_user', JSON.stringify(data.user));
+            setTimeout(() => {
+              window.location.href = 'index.html';
+            }, 800);
+          } else {
+            showError(data.message);
+            btn.disabled = false;
+            btn.textContent = 'Sign In';
+          }
+        } catch (err) {
+          showError('Unable to connect to server. Make sure XAMPP Apache & MySQL are running.');
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        }
+      });
+
+      // Register
+      registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideMessages();
+
+        const name = document.getElementById('regName').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const confirm = document.getElementById('regConfirm').value;
+        const btn = document.getElementById('btnRegister');
+
+        if (!name || !email || !password || !confirm) {
+          showError('Please fill in all fields');
+          return;
+        }
+
+        if (password !== confirm) {
+          showError('Passwords do not match');
+          return;
+        }
+
+        if (password.length < 6) {
+          showError('Password must be at least 6 characters');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Creating account...';
+
+        try {
+          const res = await fetch('api/index.php?action=register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+          const data = await res.json();
+
+          if (data.success) {
+            showSuccess('Account created! Redirecting...');
+            localStorage.setItem('splitwise_user', JSON.stringify(data.user));
+            setTimeout(() => {
+              window.location.href = 'index.html';
+            }, 800);
+          } else {
+            showError(data.message);
+            btn.disabled = false;
+            btn.textContent = 'Create Account';
+          }
+        } catch (err) {
+          showError('Unable to connect to server. Make sure XAMPP Apache & MySQL are running.');
+          btn.disabled = false;
+          btn.textContent = 'Create Account';
+        }
+      });
+
+      function showError(msg) {
+        authError.textContent = msg;
+        authError.classList.add('show');
+        authSuccess.classList.remove('show');
+      }
+
+      function showSuccess(msg) {
+        authSuccess.textContent = msg;
+        authSuccess.classList.add('show');
+        authError.classList.remove('show');
+      }
+
+      function hideMessages() {
+        authError.classList.remove('show');
+        authSuccess.classList.remove('show');
+      }
+
+    })();
+  </script>
+</body>
+</html>

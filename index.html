@@ -1,0 +1,492 @@
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Splitwise - Track expenses and split costs with friends easily." />
+  <title>Splitwise — Dashboard</title>
+  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>S</text></svg>" />
+  <script>
+    // Auth guard — redirect to login if not authenticated
+    (async function() {
+      try {
+        const res = await fetch('api/index.php?action=check');
+        const data = await res.json();
+        if (!data.loggedIn) {
+          window.location.href = 'login.html';
+        }
+      } catch (e) {
+        // If API unavailable, check localStorage fallback
+        if (!localStorage.getItem('splitwise_user')) {
+          window.location.href = 'login.html';
+        }
+      }
+    })();
+  </script>
+</head>
+<body>
+
+  <div class="app-layout">
+
+    <!-- ===== LEFT SIDEBAR ===== -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">S</div>
+        <h1>Splitwise</h1>
+      </div>
+
+      <nav class="sidebar-nav" id="navTabs">
+        <button class="nav-item active" data-tab="dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-item" data-tab="add-expense">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+          Add Expense
+        </button>
+        <button class="nav-item" data-tab="members">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Groups
+        </button>
+        <button class="nav-item" data-tab="history">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          Friends
+        </button>
+        <button class="nav-item" data-tab="settlements">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Activity
+        </button>
+        <button class="nav-item" data-tab="analytics">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 4-6"/></svg>
+          Reports
+        </button>
+      </nav>
+
+      <div class="sidebar-upgrade">
+        <div class="upgrade-icon">✨</div>
+        <h3>Upgrade to Pro</h3>
+        <p>Unlock advanced features and analytics.</p>
+        <button class="upgrade-btn">Learn More</button>
+      </div>
+    </aside>
+
+    <!-- ===== TOP HEADER ===== -->
+    <header class="top-header">
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" placeholder="Search expenses, friends, or groups..." id="globalSearch" />
+      </div>
+
+      <div class="header-right">
+        <button class="header-icon-btn" id="btnExport" title="Export Data">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button class="header-icon-btn" title="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="badge">3</span>
+        </button>
+        <div class="user-profile" id="userProfileBtn">
+          <div class="user-avatar" id="userAvatarDisplay">JD</div>
+          <span class="user-profile-name" id="userGreeting">John Doe</span>
+          <svg class="user-profile-dropdown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="main-content">
+
+      <!-- ===== DASHBOARD TAB ===== -->
+      <section class="tab-panel active" id="panel-dashboard">
+        <div class="content-wrapper">
+          <div class="center-content">
+
+            <!-- Balance Summary Cards -->
+            <div class="balance-cards">
+              <div class="balance-card">
+                <div class="balance-card-header">
+                  <span class="balance-card-title">Total Balance</span>
+                  <svg class="balance-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                </div>
+                <div class="balance-card-value neutral" id="statTotal">+₹0</div>
+                <div class="balance-card-sub"><span class="trend-up" id="statTotalSub">0 expenses</span></div>
+              </div>
+              <div class="balance-card">
+                <div class="balance-card-header">
+                  <span class="balance-card-title">You Owe</span>
+                  <svg class="balance-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                </div>
+                <div class="balance-card-value negative" id="statOwe">-₹0</div>
+                <div class="balance-card-sub" id="statOweSub">To 0 people</div>
+              </div>
+              <div class="balance-card">
+                <div class="balance-card-header">
+                  <span class="balance-card-title">You Are Owed</span>
+                  <svg class="balance-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                </div>
+                <div class="balance-card-value positive" id="statOwed">+₹0</div>
+                <div class="balance-card-sub" id="statOwedSub">From 0 people</div>
+              </div>
+            </div>
+
+            <!-- Recent Expenses -->
+            <div class="section-card">
+              <div class="section-header">
+                <h2 class="section-title">Recent Expenses</h2>
+                <button class="section-link" id="linkViewAll">View All</button>
+              </div>
+              <div class="expense-list" id="recentExpenseList">
+                <div class="empty-state" id="dashboardEmpty">
+                  <div class="empty-icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></div>
+                  <h3>No expenses yet</h3>
+                  <p>Add your first expense to start tracking group spending</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dashboard Charts (Category & Balance) -->
+            <div class="two-col">
+              <div class="glass-card">
+                <div class="section-header">
+                  <div class="section-title">Spending by Category</div>
+                </div>
+                <div class="chart-container" id="categoryChart">
+                  <div class="empty-state">
+                    <div class="empty-icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 4-6"/></svg></div>
+                    <p>Add expenses to see category breakdown</p>
+                  </div>
+                </div>
+              </div>
+              <div class="glass-card">
+                <div class="section-header">
+                  <div class="section-title">Member Balances</div>
+                </div>
+                <div class="balance-list" id="balanceList">
+                  <div class="empty-state">
+                    <div class="empty-icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                    <p>Add members and expenses to see balances</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ===== RIGHT SIDEBAR ===== -->
+          <div class="right-sidebar">
+
+            <!-- Quick Add Expense -->
+            <div class="quick-add-card">
+              <h3>Quick Add Expense</h3>
+              <div class="form-group">
+                <input type="text" class="form-input" id="quickExpDesc" placeholder="Description" />
+              </div>
+              <div class="form-group">
+                <input type="number" class="form-input" id="quickExpAmount" placeholder="₹ 0.00" min="0" step="0.01" />
+              </div>
+              <div class="form-group">
+                <select class="form-select" id="quickExpPaidBy">
+                  <option value="">Split With</option>
+                </select>
+              </div>
+              <button class="btn-add-expense" id="btnQuickAdd">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+                Add Expense
+              </button>
+            </div>
+
+            <!-- Your Groups -->
+            <div class="groups-card">
+              <div class="groups-card-header">
+                <h3>Your Groups</h3>
+                <button class="manage-link" id="linkManageGroups">Manage</button>
+              </div>
+              <div id="groupsList">
+                <!-- Filled by JS -->
+              </div>
+              <button class="create-group-btn" id="btnAddMemberSidebar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+                Add New Member
+              </button>
+            </div>
+
+            <!-- Settle Up -->
+            <div class="settle-card">
+              <h3>Settle Up</h3>
+              <div class="settle-sub" id="settleSubtitle">No pending settlements</div>
+              <div id="settleList">
+                <!-- Filled by JS -->
+              </div>
+              <button class="btn-settle-all" id="btnViewSettlements">View All Settlements</button>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MEMBERS TAB ===== -->
+      <section class="tab-panel" id="panel-members">
+        <div class="content-wrapper" style="grid-template-columns: 1fr;">
+          <div class="section-card">
+            <div class="section-header">
+              <div class="section-title">Group Members</div>
+            </div>
+            <div class="add-member-row">
+              <input type="text" class="form-input" id="memberNameInput" placeholder="Enter member name..." maxlength="30" />
+              <button class="btn btn-primary" id="btnAddMember">+ Add</button>
+            </div>
+            <div class="members-grid" id="membersGrid">
+              <div class="empty-state" id="membersEmpty">
+                <div class="empty-icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                <h3>No members yet</h3>
+                <p>Add your group members above to get started</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ADD EXPENSE TAB ===== -->
+      <section class="tab-panel" id="panel-add-expense">
+        <div class="content-wrapper" style="grid-template-columns: 1fr;">
+          <div class="section-card">
+            <div class="section-header">
+              <div class="section-title">Add New Expense</div>
+            </div>
+            <div id="expenseFormContent">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Description</label>
+                  <input type="text" class="form-input" id="expDesc" placeholder="e.g. Dinner at restaurant" maxlength="100" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Amount (₹)</label>
+                  <input type="number" class="form-input" id="expAmount" placeholder="0.00" min="0" step="0.01" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Paid By</label>
+                  <select class="form-select" id="expPaidBy">
+                    <option value="">Select who paid</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Category</label>
+                  <select class="form-select" id="expCategory">
+                    <option value="food">Food & Drinks</option>
+                    <option value="transport">Transport</option>
+                    <option value="entertainment">Entertainment</option>
+                    <option value="shopping">Shopping</option>
+                    <option value="bills">Bills & Utilities</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Split Method</label>
+                <div class="split-options" id="splitOptions">
+                  <button class="split-option active" data-split="equal">Equal Split</button>
+                  <button class="split-option" data-split="custom">Custom Amount</button>
+                  <button class="split-option" data-split="percentage">Percentage</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Split Among</label>
+                <div class="member-select-grid" id="splitMemberGrid"></div>
+              </div>
+              <div id="customSplitArea"></div>
+              <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <button class="btn btn-secondary" id="btnCancelEdit" style="display: none; justify-content: center; padding: 14px; flex: 1;">
+                  Cancel Edit
+                </button>
+                <button class="btn btn-primary" id="btnAddExpense" style="flex: 1; justify-content: center; padding: 14px;">
+                  Add Expense
+                </button>
+              </div>
+            </div>
+            <div id="noMembersMsg" style="display:none;">
+              <div class="empty-state">
+                <div class="empty-icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                <h3>Add members first</h3>
+                <p>Go to the Groups tab and add at least 2 members before creating an expense.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== HISTORY TAB ===== -->
+      <section class="tab-panel" id="panel-history">
+        <div class="content-wrapper" style="grid-template-columns: 1fr;">
+          <div class="section-card">
+            <div class="section-header">
+              <div class="section-title">Expense History</div>
+              <span class="stat-sub" id="historyCount">0 expenses</span>
+            </div>
+            <div class="filter-bar">
+              <input type="text" class="form-input" id="filterSearch" placeholder="Search expenses..." />
+              <select class="form-select" id="filterCategory">
+                <option value="">All Categories</option>
+                <option value="food">Food</option>
+                <option value="transport">Transport</option>
+                <option value="entertainment">Entertainment</option>
+                <option value="shopping">Shopping</option>
+                <option value="bills">Bills</option>
+                <option value="other">Other</option>
+              </select>
+              <select class="form-select" id="filterMember">
+                <option value="">All Members</option>
+              </select>
+            </div>
+            <div class="expense-list" id="expenseList">
+              <div class="empty-state" id="historyEmpty">
+                <div class="empty-icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></div>
+                <h3>No expenses yet</h3>
+                <p>Add your first expense to start tracking group spending</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SETTLEMENTS TAB ===== -->
+      <section class="tab-panel" id="panel-settlements">
+        <div class="content-wrapper" style="grid-template-columns: 1fr;">
+          <div class="section-card">
+            <div class="section-header">
+              <div class="section-title">Settlements</div>
+              <span class="stat-sub">Minimized transactions</span>
+            </div>
+            <div class="settlement-list" id="settlementList">
+              <div class="empty-state" id="settlementEmpty">
+                <div class="empty-icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                <h3>No settlements needed</h3>
+                <p>Add expenses to see who owes whom</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ANALYTICS TAB ===== -->
+      <section class="tab-panel" id="panel-analytics">
+        <div class="content-wrapper" style="grid-template-columns: 1fr;">
+
+          <!-- Month Selector -->
+          <div class="section-card" style="margin-bottom: 20px;">
+            <div class="section-header">
+              <div class="section-title">Monthly Analyzer</div>
+              <div class="month-nav">
+                <button class="btn btn-secondary btn-sm" id="btnPrevMonth">&larr;</button>
+                <span class="month-label" id="monthLabel">April 2026</span>
+                <button class="btn btn-secondary btn-sm" id="btnNextMonth">&rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Monthly Summary Stats -->
+          <div class="stats-grid" id="monthlyStatsGrid">
+            <div class="stat-card total">
+              <div class="stat-label">Month Total</div>
+              <div class="stat-value" id="monthTotal">₹0</div>
+              <div class="stat-sub" id="monthExpCount">0 expenses</div>
+            </div>
+            <div class="stat-card owed">
+              <div class="stat-label">Daily Average</div>
+              <div class="stat-value" id="monthDailyAvg">₹0</div>
+              <div class="stat-sub">per day</div>
+            </div>
+            <div class="stat-card owe">
+              <div class="stat-label">Highest Expense</div>
+              <div class="stat-value" id="monthHighest">₹0</div>
+              <div class="stat-sub" id="monthHighestDesc">-</div>
+            </div>
+            <div class="stat-card expenses">
+              <div class="stat-label">vs Last Month</div>
+              <div class="stat-value" id="monthChange">-</div>
+              <div class="stat-sub" id="monthChangeSub">comparison</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="glass-card">
+              <div class="section-header">
+                <div class="section-title">Daily Spending Trend</div>
+              </div>
+              <div id="dailyTrendChart" class="daily-trend-container">
+                <div class="empty-state">
+                  <div class="empty-icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 4-6"/></svg></div>
+                  <p>No expenses this month</p>
+                </div>
+              </div>
+            </div>
+            <div class="glass-card">
+              <div class="section-header">
+                <div class="section-title">Category Breakdown</div>
+              </div>
+              <div id="monthlyCategoryChart" class="chart-container">
+                <div class="empty-state">
+                  <div class="empty-icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10"/><path d="M12 12V2"/><path d="M12 12l7.07 7.07"/></svg></div>
+                  <p>No data for this month</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="margin-top: 20px;">
+            <div class="section-header">
+              <div class="section-title">Member Spending</div>
+              <span class="stat-sub">Who spent how much this month</span>
+            </div>
+            <div id="memberMonthlyBreakdown">
+              <div class="empty-state">
+                <div class="empty-icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+                <p>No member data for this month</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="margin-top: 20px;">
+            <div class="section-header">
+              <div class="section-title">Top Expenses</div>
+              <span class="stat-sub" id="topExpLabel">Highest this month</span>
+            </div>
+            <div class="expense-list" id="topExpensesList">
+              <div class="empty-state">
+                <div class="empty-icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></div>
+                <p>No expenses this month</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+
+  </div>
+
+  <!-- ===== TOAST CONTAINER ===== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ===== CONFIRM MODAL ===== -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+      <div class="modal-title" id="confirmTitle">Confirm</div>
+      <p id="confirmMessage">Are you sure?</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="confirmCancel">Cancel</button>
+        <button class="btn btn-danger" id="confirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=2"></script>
+</body>
+</html>
